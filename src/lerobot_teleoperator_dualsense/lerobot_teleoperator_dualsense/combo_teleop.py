@@ -14,7 +14,6 @@ class SOLeaderPlusDualsense(Teleoperator):
     Combined teleoperator:
       - SOLeader provides arm joint positions
       - DualsenseTeleop provides base velocity commands
-
     Output is a single action dict.
     """
 
@@ -25,8 +24,8 @@ class SOLeaderPlusDualsense(Teleoperator):
         super().__init__(config)
         self.config = config
 
-        self.so = SO101Leader(config.so)
-        self.ds = DualsenseTeleop(config.ds)
+        self.so = SO101Leader(config.so.to_teleop_config())
+        self.ds = DualsenseTeleop(config.ds.to_teleop_config())
 
     @property
     def action_features(self) -> dict[str, type]:
@@ -36,7 +35,6 @@ class SOLeaderPlusDualsense(Teleoperator):
             feats[f"{self.config.prefix_so}{k}"] = t
         for k, t in self.ds.action_features.items():
             feats[f"{self.config.prefix_ds}{k}"] = t
-
         # Sanity: ensure no collisions AFTER prefixing
         if len(feats) != (len(self.so.action_features) + len(self.ds.action_features)):
             raise ValueError(
@@ -62,7 +60,6 @@ class SOLeaderPlusDualsense(Teleoperator):
     def connect(self, calibrate: bool = True) -> None:
         # Connect both. If one fails and allow_partial is False, raise.
         so_ok = ds_ok = False
-
         try:
             self.so.connect(calibrate=calibrate)
             so_ok = True
@@ -95,7 +92,6 @@ class SOLeaderPlusDualsense(Teleoperator):
 
         so_action: Dict[str, Any] = {}
         ds_action: Dict[str, Any] = {}
-
         # Read both. If one fails and allow_partial True, keep going.
         try:
             if self.so.is_connected:
@@ -110,10 +106,10 @@ class SOLeaderPlusDualsense(Teleoperator):
         except Exception:
             if not self.config.allow_partial:
                 raise
-
         # Apply prefixes
         for k, v in so_action.items():
             action[f"{self.config.prefix_so}{k}"] = v
+
         for k, v in ds_action.items():
             action[f"{self.config.prefix_ds}{k}"] = v
 
@@ -123,7 +119,6 @@ class SOLeaderPlusDualsense(Teleoperator):
                 "Runtime action key collision between SOLeader and DualSense. "
                 "Set prefix_so/prefix_ds to avoid collisions."
             )
-
         return action
 
     def send_feedback(self, feedback: dict[str, float]) -> None:

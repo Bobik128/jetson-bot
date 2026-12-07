@@ -16,14 +16,13 @@ class DummySOLeaderPlusDualsense(Teleoperator):
 
     Useful when the physical SO101 leader arm is unavailable.
     """
-
     config_class = DummySOLeaderPlusDualsenseConfig
     name = "dummy_so_leader_plus_dualsense"
 
     def __init__(self, config: DummySOLeaderPlusDualsenseConfig):
         super().__init__(config)
         self.config = config
-        self.ds = DualsenseTeleop(config.ds)
+        self.ds = DualsenseTeleop(config.ds.to_teleop_config())
 
     @property
     def action_features(self) -> dict[str, type]:
@@ -67,7 +66,6 @@ class DummySOLeaderPlusDualsense(Teleoperator):
         ds_action: dict[str, Any] = {}
         if self.ds.is_connected:
             ds_action = self.ds.get_action()
-
         for k, v in ds_action.items():
             action[f"{self.config.prefix_ds}{k}"] = v
 

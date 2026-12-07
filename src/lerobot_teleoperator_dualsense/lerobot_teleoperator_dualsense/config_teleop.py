@@ -1,22 +1,20 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Sequence, Tuple
 
 from lerobot.teleoperators.config import TeleoperatorConfig
 
 
-@TeleoperatorConfig.register_subclass("dualsense_pygame")
 @dataclass
-class DualsenseTeleopConfig(TeleoperatorConfig):
-    """
-    Config for DualSense (pygame) teleoperator.
+class DualsenseSettings:
+    """Plain nested settings, deliberately not a Draccus choice type."""
 
-    You can override axis/button indices here without touching the code.
-    """
+    id: str | None = field(default=None, kw_only=True)
+    calibration_dir: Path | None = field(default=None, kw_only=True)
 
     joystick_index: int = 0
-
     # output toggles
     use_gripper: bool = True
     use_home: bool = True
@@ -39,11 +37,10 @@ class DualsenseTeleopConfig(TeleoperatorConfig):
     # turbo
     use_turbo: bool = True
     turbo_min_scale: float = 0.35
-
     # buttons
     btn_gripper_open: int = 5   # R1
     btn_gripper_close: int = 4  # L1
-    btn_home: int = 12          # PS
+    btn_home: int = 12         # PS
 
     # hat speed stepping
     use_hat_speed_steps: bool = True
@@ -55,3 +52,20 @@ class DualsenseTeleopConfig(TeleoperatorConfig):
     # gripper semantic values (match your robot expectation)
     gripper_open_value: float = 100.0
     gripper_close_value: float = 0.0
+
+    def to_teleop_config(self) -> DualsenseTeleopConfig:
+        """Construct the registered config only at device initialization."""
+        return DualsenseTeleopConfig(**asdict(self))
+
+
+@TeleoperatorConfig.register_subclass("dualsense_pygame")
+@dataclass
+class DualsenseTeleopConfig(DualsenseSettings, TeleoperatorConfig):
+    """Registered config for using the DualSense as a standalone teleoperator."""
+
+
+def as_dualsense_settings(config: DualsenseSettings) -> DualsenseSettings:
+    """Accept existing programmatic callers that pass DualsenseTeleopConfig."""
+    if isinstance(config, TeleoperatorConfig):
+        return DualsenseSettings(**asdict(config))
+    return config
