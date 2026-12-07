@@ -107,7 +107,7 @@ def main():
                 flags=zmq.DONTWAIT,
             )
         except zmq.Again:
-            pass  # Skip this simulation update
+            print("Sim update skipped!")  # Skip this simulation update
 
         precise_sleep(
             max(1.0 / FPS - (time.perf_counter() - t0), 0.0)
