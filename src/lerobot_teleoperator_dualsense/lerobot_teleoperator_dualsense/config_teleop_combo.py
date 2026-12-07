@@ -4,23 +4,23 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from lerobot.teleoperators.config import TeleoperatorConfig
-from lerobot.teleoperators.so_leader.config_so_leader import SO101LeaderConfig
+from lerobot.teleoperators.so_leader.config_so_leader import (
+    SO101LeaderConfig,
+    SOLeaderConfig,
+)
 
 from .config_teleop import DualsenseSettings, as_dualsense_settings
 
-
 @dataclass
-class SOLeaderSettings:
-    """Plain nested SO101 settings matching LeRobot 0.4.4's leader config."""
+class SOLeaderSettings(SOLeaderConfig):
+    """Unregistered settings inheriting the installed LeRobot leader fields."""
 
     port: str = "/dev/ttyACM0"
-    use_degrees: bool = True
     id: str | None = "the_leader"
     calibration_dir: Path | None = None
 
     def to_teleop_config(self) -> SO101LeaderConfig:
         return SO101LeaderConfig(**asdict(self))
-
 
 @TeleoperatorConfig.register_subclass("so_leader_plus_dualsense")
 @dataclass
